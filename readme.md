@@ -23,3 +23,7 @@ also got #1 in the jetbrains rust leaderboard, so that's cool i think 🗣️
 ## 2025
 
 solutions in rust yet again, year of the crab or whatever 🦀
+
+## 2026
+
+rust, third year running 🦀
