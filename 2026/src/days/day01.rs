@@ -1,6 +1,5 @@
-use std::cmp::Reverse;
-
 use itertools::Itertools;
+use std::cmp::Reverse;
 
 pub fn parse(input: &str) -> Vec<u32> {
     input.lines().map(|l| l.parse::<u32>().unwrap()).collect()
