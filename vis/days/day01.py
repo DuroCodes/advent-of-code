@@ -15,7 +15,7 @@ from manim import (
 )
 from manim import rate_functions as rf
 
-from theme import BAND_TOP, CLAY, COLORS, INK, MUTED, NOTE_Y, fit, frame, pace, text, tone
+from theme import BAND_TOP, CLAY, COLORS, INK, MUTED, NOTE_Y, chime, fit, frame, pace, text
 
 SAMPLE = [
     57,
@@ -71,7 +71,7 @@ def show(scene, bars, names, order, winners, label, formula, counter):
     fit(product, config.frame_width - 0.8)
     product.move_to(counter)
 
-    scene.add_sound(tone(max(winners), min(SAMPLE), max(SAMPLE), 140))
+    chime(scene, max(winners), min(SAMPLE), max(SAMPLE), 140)
     scene.play(
         *[bars[n].animate.set_fill(paint).set_opacity(1) for n, paint in zip(winners, PAINTS)],
         *[bars[n].animate.set_fill(CLAY).set_opacity(0.2) for n in order if n not in winners],
@@ -138,7 +138,7 @@ class Day(Scene):
             shown = text(str(n), 34, COLORS["y"], weight="MEDIUM")
             shown.move_to(reading)
             run = pace(i, steps, 0.36, 0.05)
-            self.add_sound(tone(n, min(SAMPLE), max(SAMPLE), 30))
+            chime(self, n, min(SAMPLE), max(SAMPLE), 30)
             self.play(
                 Transform(bars[n], grown),
                 Transform(reading, shown),

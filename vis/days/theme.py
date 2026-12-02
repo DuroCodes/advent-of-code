@@ -77,6 +77,13 @@ def tone(n, lo, hi, ms=40):
     return blip(freq, ms)
 
 
+def chime(scene, n, lo, hi, ms=40):
+    # a cached play leaves skip_animations set, and that drops the next sound
+    scene.renderer.skip_animations = False
+
+    scene.add_sound(tone(n, lo, hi, ms))
+
+
 def blip(freq, ms=45):
     folder = Path(__file__).resolve().parents[1] / "media" / "tones"
     folder.mkdir(parents=True, exist_ok=True)

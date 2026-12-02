@@ -18,7 +18,7 @@ from manim import (
 )
 from manim import rate_functions as rf
 
-from theme import COLORS, INK, MUTED, NOTE_Y, TRACK, frame, pace, text, tone
+from theme import COLORS, INK, MUTED, NOTE_Y, TRACK, chime, frame, pace, text
 
 WHEEL = "roygbv"
 PART1 = "obbvb"
@@ -101,9 +101,8 @@ def stage(scene, header, counter, caption):
     robot.set_z_index(6, family=True)
 
     halo.add_updater(lambda m, dt: m.rotate(0.12 * dt))
-    scene.add(halo)
     scene.play(FadeIn(header, shift=0.1 * UP), run_time=0.55, rate_func=rf.ease_out_cubic)
-    scene.play(FadeIn(dial), run_time=0.25)
+    scene.play(FadeIn(dial), FadeIn(halo), run_time=0.25)
     scene.play(
         LaggedStart(*[GrowFromCenter(b) for b in beads], lag_ratio=0.1),
         run_time=0.7,
@@ -125,7 +124,7 @@ def hop(scene, beads, robot, center, radius, counter, color, dst, dist, total, r
     nxt = counter.copy()
     nxt.become(text(str(total), counter.font_size, weight="MEDIUM").move_to(counter))
 
-    scene.add_sound(tone(dist, 1, 6, 24 + dist * 6))
+    chime(scene, dist, 1, 6, 24 + dist * 6)
     scene.play(
         MoveAlongPath(robot, path.copy().set_stroke(opacity=0), rate_func=rf.smooth),
         Create(path, rate_func=rf.smooth),
