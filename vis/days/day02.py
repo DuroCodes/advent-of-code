@@ -9,6 +9,7 @@ from manim import (
     FadeIn,
     FadeOut,
     GrowFromCenter,
+    Text,
     LaggedStart,
     MoveAlongPath,
     Scene,
@@ -53,11 +54,20 @@ def spot(index, radius, center):
     return center + radius * np.array([np.cos(angle), np.sin(angle), 0.0])
 
 
-def xs(order):
+def xs(order: list[int]) -> dict[int, float]:
     width = (len(order) - 1) * PITCH
     left = -width / 2
 
     return {idx: left + i * PITCH for i, idx in enumerate(order)}
+
+
+def fan(scene: Scene, word: Text) -> None:
+    opened = xs(list(range(len(word))))
+    scene.play(
+        *[word[i].animate.set_x(opened[i]) for i in opened],
+        run_time=0.45,
+        rate_func=rf.ease_out_cubic,
+    )
 
 
 def stage(scene, header, counter, caption):
@@ -198,10 +208,11 @@ class Day(Scene):
         header, counter, caption = frame("Day 2", "Fulminating Farmland")
         center, radius, beads, robot = stage(self, header, counter, caption)
         letters = text(PART1, 30, MUTED, weight="MEDIUM")
-        letters.move_to([0, ROW_Y, 0])
-        note = text("in order", 18, MUTED).move_to([0, NOTE_Y, 0])
+        letters.move_to((0.0, ROW_Y, 0.0))
+        note = text("in order", 18, MUTED).move_to((0.0, NOTE_Y, 0.0))
 
         self.play(FadeIn(letters), FadeIn(note), run_time=0.3)
+        fan(self, letters)
         follow(self, beads, robot, center, radius, counter, letters, PART1)
         self.wait(1.75)
 
@@ -210,7 +221,7 @@ class Day(Scene):
         for glyph, ch in zip(chips, PART2):
             glyph.set_color(COLORS[ch])
 
-        chips.move_to([0, ROW_Y, 0])
+        chips.move_to((0.0, ROW_Y, 0.0))
 
         zero = text("0", counter.font_size, weight="MEDIUM").move_to(counter)
         nxt = text("part 2", caption.font_size, MUTED).move_to(caption)
@@ -229,5 +240,6 @@ class Day(Scene):
         )
         robot.move_to(beads[0])
         self.play(FadeIn(robot), *[FadeIn(chip) for chip in chips], run_time=0.35)
+        fan(self, chips)
         rearrange(self, beads, robot, center, radius, counter, chips)
         self.wait(1.1)
