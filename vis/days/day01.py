@@ -18,8 +18,27 @@ from manim import rate_functions as rf
 from theme import BAND_TOP, CLAY, COLORS, INK, MUTED, NOTE_Y, fit, frame, pace, text, tone
 
 SAMPLE = [
-    57, 57, 55, 57, 76, 78, 57, 45, 43, 78,
-    43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76,
+    57,
+    57,
+    55,
+    57,
+    76,
+    78,
+    57,
+    45,
+    43,
+    78,
+    43,
+    76,
+    43,
+    78,
+    57,
+    45,
+    57,
+    76,
+    43,
+    43,
+    76,
 ]
 PAINTS = (COLORS["y"], COLORS["b"], COLORS["r"])
 
@@ -47,7 +66,7 @@ def bar(height, x, color, base):
 
 
 def show(scene, bars, names, order, winners, label, formula, counter):
-    note = text(label, 18, MUTED).move_to([0, NOTE_Y, 0])
+    note = text(label, 18, MUTED).move_to((0.0, NOTE_Y, 0.0))
     product = text(formula, 24)
     fit(product, config.frame_width - 0.8)
     product.move_to(counter)
@@ -56,7 +75,11 @@ def show(scene, bars, names, order, winners, label, formula, counter):
     scene.play(
         *[bars[n].animate.set_fill(paint).set_opacity(1) for n, paint in zip(winners, PAINTS)],
         *[bars[n].animate.set_fill(CLAY).set_opacity(0.2) for n in order if n not in winners],
-        *[names[i].animate.set_color(INK).set_opacity(1) for i, n in enumerate(order) if n in winners],
+        *[
+            names[i].animate.set_color(INK).set_opacity(1)
+            for i, n in enumerate(order)
+            if n in winners
+        ],
         *[names[i].animate.set_opacity(0.35) for i, n in enumerate(order) if n not in winners],
         FadeIn(note, shift=0.06 * UP),
         Transform(counter, product),
