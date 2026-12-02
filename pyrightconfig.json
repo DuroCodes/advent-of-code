@@ -1,0 +1,6 @@
+{
+  "venvPath": "vis",
+  "venv": ".venv",
+  "pythonVersion": "3.12",
+  "extraPaths": ["vis/days"]
+}

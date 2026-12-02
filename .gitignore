@@ -8,3 +8,7 @@ _build
 *.merlin
 _opam
 target
+.venv/
+media/
+__pycache__/
+*.pyc
