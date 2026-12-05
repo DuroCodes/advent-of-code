@@ -19,3 +19,8 @@ part2 = "1916"
 day = 4
 part1 = "7754"
 part2 = "1526"
+
+[[solutions]]
+day = 5
+part1 = "26346"
+part2 = "39894698"
