@@ -1,4 +1,4 @@
-use itertools::Itertools;
+use itertools::iproduct;
 use std::collections::{BTreeSet, HashSet};
 
 type Grid = Vec<Vec<char>>;
@@ -132,8 +132,7 @@ fn component_value(input: &Grid, visited: &mut Vec<Vec<bool>>, i: usize, j: usiz
 pub fn part1(input: &Grid) -> String {
     let mut visited = HashSet::new();
 
-    (0..input.len())
-        .cartesian_product(0..input[0].len())
+    iproduct!(0..input.len(), 0..input[0].len())
         .map(|(r, c)| match visited.contains(&(r as i32, c as i32)) {
             true => 0,
             false => {
@@ -149,8 +148,7 @@ pub fn part2(input: &Grid) -> String {
     let (n, m) = (input.len(), input[0].len());
     let mut visited = vec![vec![false; m]; n];
 
-    (0..n)
-        .cartesian_product(0..m)
+    iproduct!(0..n, 0..m)
         .map(|(i, j)| component_value(input, &mut visited, i, j))
         .sum::<usize>()
         .to_string()

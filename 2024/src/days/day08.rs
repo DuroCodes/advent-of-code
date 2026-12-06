@@ -1,4 +1,4 @@
-use itertools::Itertools;
+use itertools::{iproduct, Itertools};
 use std::collections::HashSet;
 
 type Antenna = (i32, i32, char);
@@ -59,15 +59,12 @@ fn solve(
     freq_groups(antennas)
         .into_iter()
         .flat_map(|group| {
-            let points = (0..grid.height)
-                .cartesian_product(0..grid.width)
-                .map(|(y, x)| (x, y))
-                .filter(|&p| {
-                    group
-                        .iter()
-                        .tuple_combinations()
-                        .any(|(&a1, &a2)| check_fn(a1, a2, p))
-                });
+            let points = iproduct!(0..grid.width, 0..grid.height).filter(|&p| {
+                group
+                    .iter()
+                    .tuple_combinations()
+                    .any(|(&a1, &a2)| check_fn(a1, a2, p))
+            });
 
             match include_antennas {
                 true => points.chain(group.iter().copied()).collect::<HashSet<_>>(),

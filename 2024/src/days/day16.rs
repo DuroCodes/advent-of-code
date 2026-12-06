@@ -1,4 +1,4 @@
-use itertools::Itertools;
+use itertools::iproduct;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -153,8 +153,7 @@ fn optimal_tiles(maze: &Maze) -> HashSet<(usize, usize)> {
     let b_costs = explore_paths(maze, maze.end, &all_dirs, true);
     let shortest = shortest_path(maze);
 
-    (0..maze.grid.len())
-        .cartesian_product(0..maze.grid[0].len())
+    iproduct!(0..maze.grid.len(), 0..maze.grid[0].len())
         .filter(|&(r, c)| {
             all_dirs.iter().any(|&dir| {
                 match (f_costs.get(&((r, c), dir)), b_costs.get(&((r, c), dir))) {

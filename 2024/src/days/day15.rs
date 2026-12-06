@@ -1,4 +1,4 @@
-use itertools::Itertools;
+use itertools::{iproduct, Itertools};
 use std::collections::{HashSet, VecDeque};
 
 type Grid = Vec<Vec<char>>;
@@ -127,8 +127,7 @@ fn solve(input: &Puzzle, expand: bool) -> String {
         });
 
     let grid: &Grid = &grid;
-    (0..grid.len())
-        .cartesian_product(0..grid[0].len())
+    iproduct!(0..grid.len(), 0..grid[0].len())
         .filter(|&(r, c)| matches!(grid[r][c], '[' | 'O'))
         .map(|(r, c)| (100 * r + c) as i32)
         .sum::<i32>()

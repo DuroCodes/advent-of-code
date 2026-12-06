@@ -1,11 +1,7 @@
 use itertools::Itertools;
 
 pub fn parse(input: &str) -> Vec<&str> {
-    input
-        .lines()
-        .map(str::trim)
-        .filter(|line| !line.is_empty())
-        .collect()
+    input.lines().map(str::trim).collect()
 }
 
 fn repeats(barcode: &str, period: usize) -> bool {
