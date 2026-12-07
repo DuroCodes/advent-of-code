@@ -24,3 +24,14 @@ part2 = "1526"
 day = 5
 part1 = "26346"
 part2 = "39894698"
+
+[[solutions]]
+day = 6
+part1 = "1282"
+part2 = "42,37"
+
+
+[[solutions]]
+day = 7
+part1 = "13594,15978"
+part2 = "10536,10339"
