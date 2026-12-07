@@ -39,21 +39,6 @@ pub fn parse(input: &str) -> HashMap<String, Vec<Hint>> {
     input.lines().map(str::trim).map(hint).into_group_map()
 }
 
-fn spot(hints: &HashMap<String, Vec<Hint>>, name: &str) -> (i32, i32) {
-    match &hints[name][0] {
-        Hint::At(x, y) => (*x, *y),
-        Hint::From(dx, dy, src) => {
-            let (x, y) = spot(hints, src);
-            (x + dx, y + dy)
-        }
-        Hint::Between(a, b) => {
-            let (ax, ay) = spot(hints, a);
-            let (bx, by) = spot(hints, b);
-            ((ax + bx) / 2, (ay + by) / 2)
-        }
-    }
-}
-
 #[derive(Clone, Copy)]
 struct Ratio {
     n: i64,
@@ -234,14 +219,17 @@ fn coord(bound: &Bound, name: &str) -> (i32, i32) {
     (x.c.n as i32, y.c.n as i32)
 }
 
-pub fn part1(hints: &HashMap<String, Vec<Hint>>) -> String {
-    let (x, y) = spot(hints, "SHOVEL");
+fn locate(hints: &HashMap<String, Vec<Hint>>, name: &str) -> String {
+    let (x, y) = coord(&bind(hints), name);
     format!("{x},{y}")
 }
 
+pub fn part1(hints: &HashMap<String, Vec<Hint>>) -> String {
+    locate(hints, "SHOVEL")
+}
+
 pub fn part2(hints: &HashMap<String, Vec<Hint>>) -> String {
-    let (x, y) = coord(&bind(hints), "X");
-    format!("{x},{y}")
+    locate(hints, "X")
 }
 
 #[test]
