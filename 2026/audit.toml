@@ -30,8 +30,12 @@ day = 6
 part1 = "1282"
 part2 = "42,37"
 
-
 [[solutions]]
 day = 7
 part1 = "13594,15978"
 part2 = "10536,10339"
+
+[[solutions]]
+day = 8
+part1 = "tpnvcjwbjtbvcjtp"
+part2 = "vbtjwbpnjcjwbpnv"
