@@ -5,7 +5,7 @@ pub enum Button {
     Append(u64),
     Mul(u64),
     Div(u64),
-    Swap(u64, u64),
+    Swap(String, String),
     Oct,
     Bksp,
 }
@@ -18,7 +18,7 @@ fn button(label: &str) -> Button {
         [b'/', ..] => Button::Div(label[1..].parse().unwrap()),
         _ => label
             .split_once("->")
-            .map(|(from, to)| Button::Swap(from.parse().unwrap(), to.parse().unwrap()))
+            .map(|(from, to)| Button::Swap(from.to_string(), to.to_string()))
             .unwrap_or_else(|| Button::Append(label.parse().unwrap())),
     }
 }
@@ -37,11 +37,7 @@ fn press(value: u64, button: &Button, cap: Option<u64>) -> u64 {
         Button::Div(n) => value / n,
         Button::Bksp => value / 10,
         Button::Oct => format!("{value:o}").parse().unwrap(),
-        Button::Swap(from, to) => value
-            .to_string()
-            .replace(&from.to_string(), &to.to_string())
-            .parse()
-            .unwrap(),
+        Button::Swap(from, to) => value.to_string().replace(from, to).parse().unwrap(),
     };
 
     cap.filter(|&max| next > max).map(|_| value).unwrap_or(next)
@@ -64,9 +60,10 @@ fn grow(
                 .filter(|next| !seen.contains(next))
                 .collect();
 
-            let seen = (!edge.is_empty())
-                .then(|| seen.union(&edge).copied().collect())
-                .unwrap_or(seen);
+            let seen = match edge.is_empty() {
+                true => seen,
+                false => seen.union(&edge).copied().collect(),
+            };
 
             grow(buttons, seen, edge, rounds.map(|n| n - 1), cap)
         }

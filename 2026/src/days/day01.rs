@@ -11,7 +11,6 @@ fn product_by_count<K: Ord>(input: &[u32], key: impl Fn(usize) -> K) -> String {
         .counts()
         .into_iter()
         .k_smallest_by_key(3, |(_, count)| key(*count))
-        .into_iter()
         .map(|(id, _)| u64::from(*id))
         .product::<u64>()
         .to_string()

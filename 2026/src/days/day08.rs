@@ -20,25 +20,13 @@ pub fn parse(input: &str) -> Word {
     }
 }
 
-fn isqrt(n: usize) -> usize {
-    match n {
-        0 => 0,
-        n => {
-            let guess = isqrt(n >> 2) << 1;
-            let next = guess + 1;
-
-            (next * next <= n).then_some(next).unwrap_or(guess)
-        }
-    }
-}
-
 fn triangular(need: usize) -> usize {
     let disc = need * 8 + 1;
-    let root = isqrt(disc);
+    let root = disc.isqrt();
 
     match root * root == disc {
         true => (root - 1) / 2,
-        false => (root + 1) / 2,
+        false => root.div_ceil(2),
     }
 }
 

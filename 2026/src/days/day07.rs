@@ -63,6 +63,14 @@ fn ratio(n: i64, d: i64) -> Ratio {
     }
 }
 
+fn sum(a: Ratio, b: Ratio) -> Ratio {
+    ratio(a.n * b.d + b.n * a.d, a.d * b.d)
+}
+
+fn mul(a: Ratio, b: Ratio) -> Ratio {
+    ratio(a.n * b.n, a.d * b.d)
+}
+
 #[derive(Clone)]
 struct Expr {
     c: Ratio,
@@ -83,26 +91,35 @@ fn sym(name: &str) -> Expr {
     }
 }
 
-fn scale(expr: &Expr, k: Ratio) -> Expr {
-    let mul = |c: Ratio| ratio(c.n * k.n, c.d * k.d);
-
+fn without(expr: &Expr, name: &str) -> Expr {
     Expr {
-        c: mul(expr.c),
+        c: expr.c,
         t: expr
             .t
             .iter()
-            .map(|(name, coef)| (name.clone(), mul(*coef)))
+            .filter(|(other, _)| other.as_str() != name)
+            .map(|(other, &coef)| (other.clone(), coef))
+            .collect(),
+    }
+}
+
+fn scale(expr: &Expr, k: Ratio) -> Expr {
+    Expr {
+        c: mul(expr.c, k),
+        t: expr
+            .t
+            .iter()
+            .map(|(name, &coef)| (name.clone(), mul(coef, k)))
             .filter(|(_, coef)| coef.n != 0)
             .collect(),
     }
 }
 
 fn add(a: &Expr, b: &Expr) -> Expr {
-    let sum = |a: Ratio, b: Ratio| ratio(a.n * b.d + b.n * a.d, a.d * b.d);
     let t =
         a.t.iter()
             .chain(b.t.iter())
-            .map(|(name, coef)| (name.clone(), *coef))
+            .map(|(name, &coef)| (name.clone(), coef))
             .into_group_map()
             .into_iter()
             .map(|(name, coefs)| (name, coefs.into_iter().fold(ratio(0, 1), sum)))
@@ -121,16 +138,7 @@ fn apply(expr: &Expr, bound: &Bound) -> Expr {
     match expr.t.iter().find(|(name, _)| bound.contains_key(*name)) {
         None => expr.clone(),
         Some((name, coef)) => {
-            let rest = Expr {
-                c: expr.c,
-                t: expr
-                    .t
-                    .iter()
-                    .filter(|(other, _)| other != &name)
-                    .map(|(other, coef)| (other.clone(), *coef))
-                    .collect(),
-            };
-
+            let rest = without(expr, name);
             apply(&add(&rest, &scale(&bound[name], *coef)), bound)
         }
     }
@@ -146,30 +154,17 @@ fn pin(expr: &Expr, bound: Bound) -> Bound {
         },
         Some((name, coef)) => {
             let name = name.clone();
-            let div = |a: Ratio| ratio(-a.n * coef.d, a.d * coef.n);
-            let value = Expr {
-                c: div(expr.c),
-                t: expr
-                    .t
-                    .iter()
-                    .filter(|(other, _)| other.as_str() != name)
-                    .map(|(other, a)| (other.clone(), div(*a)))
-                    .filter(|(_, a)| a.n != 0)
-                    .collect(),
-            };
-            let bound = bound
-                .into_iter()
-                .chain([(name.clone(), value)])
-                .collect::<Bound>();
+            let value = scale(&without(&expr, &name), ratio(-coef.d, coef.n));
+            let bound: Bound = bound.into_iter().chain([(name.clone(), value)]).collect();
 
             bound
                 .iter()
                 .map(|(key, expr)| {
-                    let expr = expr
-                        .t
-                        .contains_key(&name)
-                        .then(|| apply(expr, &bound))
-                        .unwrap_or_else(|| expr.clone());
+                    let expr = if expr.t.contains_key(&name) {
+                        apply(expr, &bound)
+                    } else {
+                        expr.clone()
+                    };
 
                     (key.clone(), expr)
                 })
@@ -182,28 +177,25 @@ fn axis(name: &str, xy: char) -> String {
     format!("{name}{xy}")
 }
 
+fn axis_expr(hint: &Hint, xy: char) -> Expr {
+    match hint {
+        Hint::At(x, y) => lit(i64::from(if xy == 'x' { *x } else { *y })),
+        Hint::From(dx, dy, src) => add(
+            &sym(&axis(src, xy)),
+            &lit(i64::from(if xy == 'x' { *dx } else { *dy })),
+        ),
+        Hint::Between(a, b) => scale(&add(&sym(&axis(a, xy)), &sym(&axis(b, xy))), ratio(1, 2)),
+    }
+}
+
 fn relate(name: &str, hint: &Hint, bound: Bound) -> Bound {
-    let (ex, ey) = match hint {
-        Hint::At(x, y) => (lit(i64::from(*x)), lit(i64::from(*y))),
-        Hint::From(dx, dy, src) => (
-            add(&sym(&axis(src, 'x')), &lit(i64::from(*dx))),
-            add(&sym(&axis(src, 'y')), &lit(i64::from(*dy))),
-        ),
-        Hint::Between(a, b) => (
-            scale(&add(&sym(&axis(a, 'x')), &sym(&axis(b, 'x'))), ratio(1, 2)),
-            scale(&add(&sym(&axis(a, 'y')), &sym(&axis(b, 'y'))), ratio(1, 2)),
-        ),
-    };
-
-    let bound = pin(
-        &add(&sym(&axis(name, 'x')), &scale(&ex, ratio(-1, 1))),
-        bound,
-    );
-
-    pin(
-        &add(&sym(&axis(name, 'y')), &scale(&ey, ratio(-1, 1))),
-        bound,
-    )
+    ['x', 'y'].into_iter().fold(bound, |bound, xy| {
+        let eq = add(
+            &sym(&axis(name, xy)),
+            &scale(&axis_expr(hint, xy), ratio(-1, 1)),
+        );
+        pin(&eq, bound)
+    })
 }
 
 fn bind(hints: &HashMap<String, Vec<Hint>>) -> Bound {
