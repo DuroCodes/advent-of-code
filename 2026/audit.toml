@@ -39,3 +39,13 @@ part2 = "10536,10339"
 day = 8
 part1 = "tpnvcjwbjtbvcjtp"
 part2 = "vbtjwbpnjcjwbpnv"
+
+[[solutions]]
+day = 9
+part1 = "7949369805"
+part2 = "8699156735"
+
+[[solutions]]
+day = 10
+part1 = "60345040896"
+part2 = "1081866240"
