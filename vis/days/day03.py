@@ -51,7 +51,10 @@ def aligned(have, limit):
 
 
 def all_squares(have):
-    found = {}
+    found: dict[
+        frozenset[tuple[int, int]],
+        tuple[int, tuple[int, int], tuple[int, int], tuple[int, int], tuple[int, int]],
+    ] = {}
 
     for a, b in combinations(sorted(have), 2):
         dr, dc = b[0] - a[0], b[1] - a[1]

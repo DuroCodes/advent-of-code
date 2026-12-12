@@ -86,7 +86,7 @@ def result(rest, kids, coord):
 
 def chain(defs):
     kids = {}
-    coord = {}
+    coord: dict[str, tuple[int, int]] = {}
 
     def visit(name):
         if name in kids:
@@ -101,7 +101,7 @@ def chain(defs):
         coord[name] = result(rest, kids[name], coord)
 
     visit("SHOVEL")
-    rank = {}
+    rank: dict[str, int] = {}
 
     def depth(name):
         if name in rank:
@@ -142,7 +142,7 @@ def waves(kids, rank):
 
 def solved(defs):
     names = set(defs)
-    subst = {}
+    subst: dict[str, tuple[Fraction, dict[str, Fraction]]] = {}
 
     def apply(expr):
         const, terms = expr
@@ -364,7 +364,7 @@ class Day(Scene):
 
         for i, group in enumerate(waves(kids, rank)):
             fresh = []
-            lit = {}
+            lit: dict[tuple[int, int], float] = {}
             landing = "SHOVEL" in group
 
             for name in group:

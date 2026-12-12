@@ -87,12 +87,7 @@ def bfs_paths(mun: list[str]) -> tuple[Matrix, dict[tuple[int, int], list[Pos]]]
             for dr, dc, _ in DIRS:
                 nr, nc = r + dr, c + dc
                 nxt = (nr, nc)
-                if (
-                    0 <= nr < n
-                    and 0 <= nc < n
-                    and mun[nr][nc] == "."
-                    and nxt not in parent
-                ):
+                if 0 <= nr < n and 0 <= nc < n and mun[nr][nc] == "." and nxt not in parent:
                     parent[nxt] = (r, c)
                     queue.append(nxt)
 
@@ -123,9 +118,7 @@ def solve_room(
     start = (sr, sc, sp)
 
     best: dict[tuple[int, int, int], int] = {start: 0}
-    parent: dict[tuple[int, int, int], tuple[tuple[int, int, int], int] | None] = {
-        start: None
-    }
+    parent: dict[tuple[int, int, int], tuple[tuple[int, int, int], int] | None] = {start: None}
     pq: list[tuple[int, tuple[int, int, int]]] = [(0, start)]
     found: list[int | None] = [None] * 4
     end_link: list[tuple[tuple[int, int, int], int] | None] = [None] * 4
@@ -263,9 +256,7 @@ def wall_mob(grid: list[str], cx: float, cy: float, cell: float) -> VMobject:
                 mob.add_line_to(cell_pt(r + 1, c, n, cx, cy, cell))
                 linked = True
             if not linked:
-                has_prev = (c > 0 and grid[r][c - 1] == "#") or (
-                    r > 0 and grid[r - 1][c] == "#"
-                )
+                has_prev = (c > 0 and grid[r][c - 1] == "#") or (r > 0 and grid[r - 1][c] == "#")
                 if not has_prev:
                     arm = cell * 0.25
                     mob.start_new_path(p + np.array([-arm, 0.0, 0.0]))
@@ -414,9 +405,7 @@ class Day(Scene):
             if lvl < 9:
                 nxt_dists: dict[str, Matrix] = {}
                 for name, (rec, _) in rooms.items():
-                    nxt_dists[name] = [
-                        solve_room(rec, cur_dists, p)[0] for p in range(4)
-                    ]
+                    nxt_dists[name] = [solve_room(rec, cur_dists, p)[0] for p in range(4)]
                 cur_dists = nxt_dists
 
         header, counter, caption = frame("Day 12", "Unfathomable Workshop")
@@ -427,12 +416,24 @@ class Day(Scene):
         avail_w = config.frame_width - 0.55
 
         top_mask = (
-            Rectangle(width=config.frame_width + 0.5, height=3.0, stroke_width=0, fill_color="#000000", fill_opacity=1.0)
+            Rectangle(
+                width=config.frame_width + 0.5,
+                height=3.0,
+                stroke_width=0,
+                fill_color="#000000",
+                fill_opacity=1.0,
+            )
             .move_to((0.0, BAND_TOP + 1.5, 0.0))
             .set_z_index(8)
         )
         bot_mask = (
-            Rectangle(width=config.frame_width + 0.5, height=3.0, stroke_width=0, fill_color="#000000", fill_opacity=1.0)
+            Rectangle(
+                width=config.frame_width + 0.5,
+                height=3.0,
+                stroke_width=0,
+                fill_color="#000000",
+                fill_opacity=1.0,
+            )
             .move_to((0.0, BAND_BOTTOM - 1.5, 0.0))
             .set_z_index(8)
         )
@@ -491,9 +492,7 @@ class Day(Scene):
         )
 
         for k, pair in enumerate(h_pairs):
-            pts = [
-                cell_pt(r, c, n, 0.0, h_cy, h_cell) for r, c in lvl0_paths["h"][pair]
-            ]
+            pts = [cell_pt(r, c, n, 0.0, h_cy, h_cell) for r, c in lvl0_paths["h"][pair]]
             mob = VMobject().set_stroke(color=pair_cols[k], width=2.4, opacity=0.88).set_z_index(3)
             h_path_mobs.append(mob)
             h_path_pts.append(pts)
@@ -545,7 +544,11 @@ class Day(Scene):
 
         fine_line = VMobject().set_stroke(color=COLORS["b"], width=2.2).set_z_index(3)
         fine_dot = Dot(fine_pts[0], radius=0.05, color=GREEN).set_z_index(5)
-        t_lbl = mono("exp 0 · 361×361", 13, MUTED).next_to(t_bg, direction=UP, buff=0.10).set_z_index(10)
+        t_lbl = (
+            mono("exp 0 · 361×361", 13, MUTED)
+            .next_to(t_bg, direction=UP, buff=0.10)
+            .set_z_index(10)
+        )
         t_scene_group = VGroup(t_bg, t_path_boxes, fine_line, fine_dot)
 
         self.play(
@@ -583,9 +586,7 @@ class Day(Scene):
         rx13 = (1 - (n - 1) / 2) * t_cell
         ry13 = t_cy - (13 - (n - 1) / 2) * t_cell
 
-        inner_bg, inner_boxes, _ = build_t_grid(
-            t_rec, lvl0_mats, lvl1_t_path, rx13, ry13, t_cell
-        )
+        inner_bg, inner_boxes, _ = build_t_grid(t_rec, lvl0_mats, lvl1_t_path, rx13, ry13, t_cell)
         inner_line = VMobject().set_stroke(color=GREEN, width=1.6).set_z_index(4)
         inner_pts = [
             np.array(

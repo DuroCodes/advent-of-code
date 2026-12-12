@@ -10,6 +10,7 @@ from manim import (
     FadeOut,
     LaggedStart,
     Line,
+    Mobject,
     MoveAlongPath,
     Scene,
     Text,
@@ -240,7 +241,7 @@ class Day(Scene):
         self.wait(0.4)
 
         shown = len(seed)
-        previous = []
+        previous: list[Mobject] = []
         mark = None
         bar_y = min(mob.get_bottom()[1] for mob in letters) - 0.07
 

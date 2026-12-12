@@ -85,12 +85,7 @@ def parse(raw: str) -> list[list[str]]:
 
 
 def find_tiles(lines: list[str], ch: str) -> list[Pos]:
-    return [
-        (r, c)
-        for r, row in enumerate(lines)
-        for c, tile in enumerate(row)
-        if tile == ch
-    ]
+    return [(r, c) for r, row in enumerate(lines) for c, tile in enumerate(row) if tile == ch]
 
 
 def shelter_dists(lines: list[str]) -> list[list[int]]:
@@ -137,12 +132,7 @@ def solve_part1_paths(lines: list[str]) -> list[list[Pos]]:
             for dr, dc, _ in DIRS:
                 nr, nc = r + dr, c + dc
                 nxt = (nr, nc)
-                if (
-                    0 <= nr < rows
-                    and 0 <= nc < cols
-                    and lines[nr][nc] != "#"
-                    and nxt not in parent
-                ):
+                if 0 <= nr < rows and 0 <= nc < cols and lines[nr][nc] != "#" and nxt not in parent:
                     parent[nxt] = (r, c)
                     queue.append(nxt)
 
@@ -191,8 +181,7 @@ def solve_part2_trace(lines: list[str]) -> tuple[list[State], list[str]]:
 
         for dr, dc, dch in DIRS:
             nxt: State = tuple(
-                (r + dr, c + dc) if lines[r + dr][c + dc] != "#" else (r, c)
-                for r, c in pos
+                (r + dr, c + dc) if lines[r + dr][c + dc] != "#" else (r, c) for r, c in pos
             )
             if nxt != pos and g + 1 < best.get(nxt, 10**9):
                 best[nxt] = g + 1
@@ -243,9 +232,7 @@ def wall_mob(lines: list[str], cx: float, cy: float, cell: float) -> VMobject:
                 linked = True
 
             if not linked:
-                has_prev = (c > 0 and lines[r][c - 1] == "#") or (
-                    r > 0 and lines[r - 1][c] == "#"
-                )
+                has_prev = (c > 0 and lines[r][c - 1] == "#") or (r > 0 and lines[r - 1][c] == "#")
                 if not has_prev:
                     arm = cell * 0.25
                     mob.start_new_path(p + np.array([-arm, 0.0, 0.0]))
@@ -333,10 +320,7 @@ def path_pts_at(path: list[Pos], k_float: float, reg: RegionView) -> list[np.nda
     idx = min(int(k), n - 1)
     frac = k - idx
 
-    pts = [
-        cell_pt(r, c, reg.rows, reg.cols, reg.cx, reg.cy, reg.cell)
-        for r, c in path[: idx + 1]
-    ]
+    pts = [cell_pt(r, c, reg.rows, reg.cols, reg.cx, reg.cy, reg.cell) for r, c in path[: idx + 1]]
 
     if idx < n - 1 and frac > 0.0:
         r1, c1 = path[idx]
@@ -786,7 +770,13 @@ class Day(Scene):
         r2_pts = [
             [
                 cell_pt(
-                    s[k][0], s[k][1], reg2_p2.rows, reg2_p2.cols, reg2_p2.cx, reg2_p2.cy, reg2_p2.cell
+                    s[k][0],
+                    s[k][1],
+                    reg2_p2.rows,
+                    reg2_p2.cols,
+                    reg2_p2.cx,
+                    reg2_p2.cy,
+                    reg2_p2.cell,
                 )
                 for s in r2_states
             ]
@@ -857,7 +847,13 @@ class Day(Scene):
         r5_pts = [
             [
                 cell_pt(
-                    s[k][0], s[k][1], reg5_p2.rows, reg5_p2.cols, reg5_p2.cx, reg5_p2.cy, reg5_p2.cell
+                    s[k][0],
+                    s[k][1],
+                    reg5_p2.rows,
+                    reg5_p2.cols,
+                    reg5_p2.cx,
+                    reg5_p2.cy,
+                    reg5_p2.cell,
                 )
                 for s in r5_states
             ]

@@ -286,7 +286,7 @@ def best_window(board, undecided, size):
 
 
 def crop_waves(waves, r0, c0, h, w):
-    groups = []
+    groups: list[tuple[dict[tuple[int, int], int], int]] = []
     pending = {}
     global_count = 0
 

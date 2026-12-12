@@ -198,7 +198,23 @@ def sum_text(total, size, where):
     return shown
 
 
-def show(scene, chips, held, screen, note, counter, value, key, path, total, spot, line_y, where, size, run):
+def show(
+    scene,
+    chips,
+    held,
+    screen,
+    note,
+    counter,
+    value,
+    key,
+    path,
+    total,
+    spot,
+    line_y,
+    where,
+    size,
+    run,
+):
     anims = [
         Transform(screen, reading(value, spot)),
         Transform(note, program(path, line_y)),

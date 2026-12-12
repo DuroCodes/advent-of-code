@@ -86,9 +86,7 @@ def middle(lights, corners):
     reach = [distances(lights, [corner]) for corner in corners]
 
     return next(
-        id
-        for id in lights
-        if all(reach[0][id] == reach[k][id] for k in range(1, len(reach)))
+        id for id in lights if all(reach[0][id] == reach[k][id] for k in range(1, len(reach)))
     )
 
 
@@ -264,7 +262,7 @@ def grow(scene, layers, origin):
     cell = origin[0]
     field = VGroup()
     dots = {}
-    previous = []
+    previous: list[Circle] = []
     scene.add(field)
 
     for i, layer in enumerate(layers):
